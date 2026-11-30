@@ -8,8 +8,19 @@ assignees: ''
 
 <!-- Org-wide default issue template. The only copy lives in the organization's
      `.github` repository. Do not add a copy to an individual repo: a repo-level
-     template overrides this one. Repo-specific details live in each repo's
-     CONTRIBUTING.md, not here (this file is public). -->
+     template overrides this one. This file is public.
+
+     Where rules live (each rule in one place only):
+     - This template: the workflow every repo follows.
+     - Each repo's CONTRIBUTING.md: that repo's specifics (branch naming,
+       environments, migrations, rollback, security tooling, accepted risks).
+     - Each repo's CLAUDE.md: instructions for Claude only.
+
+     This issue is the SPEC: what to build and why. It is written in Chat
+     (Superpowers: brainstorming). The step-by-step build PLAN is written in
+     Code from this issue and posted back here as a comment once approved.
+     Scale every section to the work: a bounded fix may need one line per
+     section, or "n/a". -->
 
 ## Which flow applies
 - **Repos with a `dev` branch:** follow the Release Flow below.
@@ -37,55 +48,82 @@ Rules that go with the flow:
 
 ---
 
-## Before You Begin
-1. Read the **Implementation Guidance** section below.
-2. Build a step-by-step implementation plan and present it for approval.
-3. Do not write any code or make any changes until an authorized approver responds with "go ahead" or "proceed."
-4. **Always create a new branch for this work. Never commit or push directly to `main`.** The base branch and naming rule are in the repo's CONTRIBUTING.md.
-5. Push all commits to the feature branch before ending the session.
-6. Open a pull request referencing this issue (`Refs #N`) so the repo owner can review and merge it, unless they have explicitly authorized a direct merge for this issue.
-7. After the merge, confirm the deploy succeeded and check the change on the staging site (repos with a `dev` branch). Do not promote to `main` without a separate "go ahead."
-8. `Refs #N` does not close an issue. Close it yourself, with a comment, after production is confirmed (or, for tag-released repos, after the release is confirmed).
+## How to Work This Issue
+Follow these stages in order. Skill names in parentheses are for sessions with the Superpowers plugin; without it, follow the plain-language step.
+
+1. **Plan** (writing-plans): Read this template as written in the issue; do not work from memory of an earlier version. Read this whole issue as the spec, and read the repo's CONTRIBUTING.md. Write a step-by-step plan: small tasks, exact files, and the test that proves each one. Keep the plan file local and never commit it; if you save it under `docs/superpowers/`, confirm that folder is gitignored first, and stop and ask if it is not.
+2. **Approve:** present the plan. Do not write code or make changes until an authorized approver says "go ahead" or "proceed." Then post the approved plan (or a summary of its tasks) as a comment on this issue.
+3. **Branch** (using-git-worktrees): create a new branch off `dev` (or `main` for tag-released repos). Never commit or push directly to `main`. Use the repo's naming rule in CONTRIBUTING.md; the usual shape is `<type>/<issue>-<slug>`, kept short (e.g. `fix/77-alias-truncate`). Make sure the repo's secret-scanning hook is enabled in your clone, if it has one.
+4. **Build** (executing-plans or subagent-driven-development, with test-driven-development): work the plan task by task. Write the test first, see it fail, then make it pass.
+5. **Review** (requesting-code-review): before opening the PR, dispatch one fresh reviewer subagent with the model set explicitly to Opus 5.5 (`claude-opus-5-5`; Agent tool `model: "opus"`). Do not ask for "the most capable model"; name Opus 5.5. The reviewer checks the finished work against this spec. Fix what it confirms, then re-run the tests.
+6. **Verify** (verification-before-completion): run the tests and checks and show the results. No "done" without evidence.
+7. **PR** (finishing-a-development-branch): push the branch and open a pull request referencing this issue (`Refs #N`). PR only: never merge locally, unless an approver has explicitly authorized a direct merge for this issue.
+8. **Ship:** after the merge, confirm the deploy succeeded and check the change on staging. Do not promote to `main` without a separate "go ahead."
+9. **Close:** `Refs #N` does not close an issue. Close it yourself, with a comment, after production is confirmed (or, for tag-released repos, after the release is confirmed).
+
+**Bugs during the build** (systematic-debugging): find the root cause before fixing. **Stop condition:** after 3 failed fixes, stop and discuss with the approver before trying again. Restarting the investigation does not reset the count.
+
+**Security rules, every stage:**
+- Never put a secret value (token, key, password, connection string) in this issue, a comment, a plan, a PR, a commit or a log. Refer to secrets by their variable name only.
+- Never skip a security control: no `--no-verify`, no disabling a CI check. A security-scan finding is fixed, or suppressed in code with a written reason as the repo's CONTRIBUTING.md describes, and the suppression is reviewed like any other change.
+- If a secret is exposed anywhere, stop and tell the approver right away so it can be rotated. Deleting it is not enough.
+
+Push all commits to the branch before ending any session. Tick the checklist below as items complete; this issue, not the plan file, is the record of progress.
 
 ---
 
 ## Execution Packet
 - **Goal:** <!-- 1–2 sentences: what does done look like? -->
 - **Repo:** <!-- repo name -->
-- **Branch:** <!-- name of the branch created for this work, e.g. feature/N-short-description; base branch and naming rule: see the repo's CONTRIBUTING.md -->
-- **Files:** <!-- e.g. `worker.js`, `auth.js`, `index.html` -->
-- **API / DB:** <!-- endpoints, KV namespaces, D1 tables, or other bindings touched, or "none". Migrations: list the files, or write "No migrations." -->
+- **Branch:** <!-- filled in at stage 3, e.g. fix/77-alias-truncate (naming rule: the repo's CONTRIBUTING.md) -->
+- **Files:** <!-- files expected to change, e.g. `worker.js`, `auth.js`, `index.html` -->
+- **API / DB:** <!-- endpoints, KV namespaces, D1 tables, or other bindings touched, or "none". Migrations: list the files, or write "No migrations." Follow the repo's migration rules in CONTRIBUTING.md before pushing one. -->
+- **Security impact:** <!-- auth, sessions, permissions, secrets, or public files touched? Say which, or "none". -->
 - **Test Target:** <!-- e.g. PR Preview, then the staging URL, or "none" -->
 - **Checklist:**
-  - [ ] Create feature branch (base branch and naming: see the repo's CONTRIBUTING.md)
-  - [ ] <!-- step 3 -->
-  - [ ] <!-- step 4 -->
+  - [ ] Plan approved and posted as a comment on this issue
+  - [ ] Feature branch created
+  - [ ] Build complete; all plan tasks done with passing tests
+  - [ ] Version bumped where the repo tracks one (the repo's CONTRIBUTING.md says how), or n/a
+  - [ ] Code review done by an Opus 5.5 reviewer; findings resolved
   - [ ] **Repos with `.github/scripts/check-public-assets.mjs`:** if this work adds, removes, or renames any publicly served file, regenerate the allow-list: `node .github/scripts/check-public-assets.mjs --list > .github/expected-public-files.txt`, then confirm the diff reflects only the intended change before committing it
-  - [ ] Verify changes locally and on the PR Preview before requesting review (if the repo has previews)
-  - [ ] Open pull request referencing this issue (`Refs #N`), into `dev` where the repo has one; all checks green
+  - [ ] Verified locally and on the PR Preview (if the repo has previews)
+  - [ ] PR opened referencing this issue (`Refs #N`), into `dev` where the repo has one; all checks green, security scans included, with no new suppressions left unexplained
   - [ ] PR title is one short line (72 characters or fewer) that reads as the release-note entry, and the PR has one label: `breaking`, `bug`, `enhancement` or `documentation`
-  - [ ] **Repos with a `dev` branch:** merge into `dev` using the merge method in the repo's CONTRIBUTING.md; confirm the staging deploy run succeeded and verify on the staging site
-  - [ ] **Repos with a `dev` branch:** (after an explicit "go ahead") promote `dev` to `main` with a merge commit and the `skip-changelog` label; confirm the production deploy run succeeded
-  - [ ] **Tag-released repos (no `dev` branch):** after merge, push a version tag (`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`), confirm the GitHub Release appeared, then bump the pin in every consumer repo
-  - [ ] Close this issue with a comment listing the PR numbers and the deploy run IDs (or the release tag)
-- **Verify:** <!-- e.g. specific manual test steps on staging, then production, or a curl/command that should succeed -->
-- **Stop condition:** If corrected twice without progress, stop and summarize next steps.
+  - [ ] **Repos with a `dev` branch:** merged into `dev` using the merge method in the repo's CONTRIBUTING.md; staging deploy run succeeded and the change is verified on the staging site
+  - [ ] **Repos with a `dev` branch:** (after an explicit "go ahead") `dev` promoted to `main` with a merge commit and the `skip-changelog` label; production deploy run succeeded
+  - [ ] **Tag-released repos (no `dev` branch):** after merge, version tag pushed (`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`), GitHub Release appeared, and the pin bumped in every consumer repo
+  - [ ] Issue closed with a comment listing the PR numbers and the deploy run IDs (or the release tag)
+- **Verify:** <!-- specific manual test steps on staging, then production, or a curl/command that should succeed -->
 
 ---
 
-## Implementation Guidance
-<!-- Direction for whoever builds the plan. This is input, not a plan. -->
+## Spec
 
----
-
-## Context
+### Context
 <!-- Background, motivation, or user-facing/business impact. Keep brief. -->
 
-## Acceptance Criteria
+### Approach
+<!-- The approach chosen and why. Name the alternatives that were rejected and why,
+     so the build doesn't reopen settled decisions. -->
+
+### Out of Scope
+<!-- What was deliberately left out. Anything not listed in this issue is out of scope by default. -->
+
+### Design
+<!-- Scale to the work; "n/a, bounded fix" is fine for small changes.
+     - Components: each unit, what it does, what it depends on
+     - Data flow: how data moves between them
+     - Error handling: what can fail and what happens when it does -->
+
+### Testing
+<!-- What the tests must prove. The plan turns this into a test per task. -->
+
+### Acceptance Criteria
 - <!-- criterion 1 -->
 - <!-- criterion 2 -->
 
-## Dependencies
+### Dependencies
 - Depends on: <!-- #N or "none" -->
 - Supersedes: <!-- #N or "none" -->
 
