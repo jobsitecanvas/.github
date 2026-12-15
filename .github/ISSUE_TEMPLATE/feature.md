@@ -33,7 +33,7 @@ Every change moves through the same checkpoints, in this order. Nothing skips a 
 
 | Step | Where it lives | How it gets there |
 |---|---|---|
-| 1. PR Preview | Temporary preview link on the PR (where the repo has previews) | Automatic on every PR. Look at it before merging. |
+| 1. PR Preview | Temporary preview link on the PR, only for the parts the repo previews (its CONTRIBUTING.md says which). Anything without a preview is checked on staging. | Automatic on every PR that has one. Look at it before merging. |
 | 2. Staging (the `dev` branch) | The staging site | Merge the PR into `dev`. Everything deploys automatically. |
 | 3. Production (the `main` branch) | The production site | Promote `dev` to `main` with one PR. Everything deploys automatically. Rollback steps are in the repo's CONTRIBUTING.md. |
 
@@ -44,7 +44,7 @@ Rules that go with the flow:
 - **Promotion to `main` needs a separate, explicit "go ahead"** from an authorized approver. It is not covered by the approval to build the work.
 - **Migrations:** staging and production migrations are a deliberate step in the approved plan, never run by the deploy pipeline. Claude Code may apply them. Before applying to a remote database, capture a backup: record a D1 Time Travel bookmark (`npx wrangler d1 time-travel info <database>`) and post it on the issue as the restore point. On the Workers Free plan a bookmark can be restored for 7 days only, so verify the change within that window. The repo's CONTRIBUTING.md says which databases, in what order, when, and with which command.
 - **Before promoting:** list the release contents (`git log origin/main..origin/dev --no-merges`), check for migration files, check for an open "Sync main into dev" PR (merge it first), and confirm the merge is clean.
-- **Hotfix exception:** an urgent fix that cannot wait for the next promotion may go to `main` by a PR from a `hotfix/<issue>-...` branch off `main`. The steps are in the repo's CONTRIBUTING.md. Everything else waits for the next promotion.
+- **Hotfix exception:** an urgent fix that cannot wait for the next promotion may go to `main` by a PR from a `hotfix/<issue>-...` branch off `main`, after it is verified on staging: the same branch is merged into `dev` first. The steps are in the repo's CONTRIBUTING.md. Everything else waits for the next promotion.
 
 ---
 
@@ -79,7 +79,7 @@ Push all commits to the branch before ending any session. Tick the checklist bel
 - **Files:** <!-- files expected to change, e.g. `worker.js`, `auth.js`, `index.html` -->
 - **API / DB:** <!-- endpoints, KV namespaces, D1 tables, or other bindings touched, or "none". Migrations: list the files, or write "No migrations." Follow the repo's migration rules in CONTRIBUTING.md before pushing one. -->
 - **Security impact:** <!-- auth, sessions, permissions, secrets, or public files touched? Say which, or "none". -->
-- **Test Target:** <!-- e.g. PR Preview, then the staging URL, or "none" -->
+- **Test Target:** <!-- e.g. the staging URL, plus the PR Preview where the repo previews this part, or "none" -->
 - **Checklist:**
   - [ ] Plan approved and posted as a comment on this issue
   - [ ] Feature branch created
@@ -87,7 +87,7 @@ Push all commits to the branch before ending any session. Tick the checklist bel
   - [ ] Version bumped where the repo tracks one (the repo's CONTRIBUTING.md says how), or n/a
   - [ ] Code review done by an Opus 5.5 reviewer; findings resolved
   - [ ] **Repos with `.github/scripts/check-public-assets.mjs`:** if this work adds, removes, or renames any publicly served file, regenerate the allow-list: `node .github/scripts/check-public-assets.mjs --list > .github/expected-public-files.txt`, then confirm the diff reflects only the intended change before committing it
-  - [ ] Verified locally and on the PR Preview (if the repo has previews)
+  - [ ] Verified locally, and on the PR Preview where the repo previews this part (its CONTRIBUTING.md says which)
   - [ ] PR opened referencing this issue (`Refs #N`), into `dev` where the repo has one; all checks green, security scans included, with no new suppressions left unexplained
   - [ ] PR title is one short line (72 characters or fewer) that reads as the release-note entry, and the PR has one label: `breaking`, `bug`, `enhancement` or `documentation`
   - [ ] **Repos with a `dev` branch:** merged into `dev` using the merge method in the repo's CONTRIBUTING.md; staging deploy run succeeded and the change is verified on the staging site
