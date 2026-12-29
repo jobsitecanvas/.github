@@ -55,7 +55,7 @@ Follow these stages in order. Skill names in parentheses are for sessions with t
 2. **Approve:** present the plan. Do not write code or make changes until an authorized approver says "go ahead" or "proceed." Then post the approved plan (or a summary of its tasks) as a comment on this issue.
 3. **Branch** (using-git-worktrees): create a new branch off `dev` (or `main` for tag-released repos). Never commit or push directly to `main`. Use the repo's naming rule in CONTRIBUTING.md; the usual shape is `<type>/<issue>-<slug>`, kept short (e.g. `fix/77-alias-truncate`). Make sure the repo's secret-scanning hook is enabled in your clone, if it has one.
 4. **Build** (executing-plans or subagent-driven-development, with test-driven-development): work the plan task by task. Write the test first, see it fail, then make it pass.
-5. **Review** (requesting-code-review): before opening the PR, dispatch one fresh reviewer subagent with the model set explicitly to Opus 5.5 (`claude-opus-5-5`; Agent tool `model: "opus"`). Do not ask for "the most capable model"; name Opus 5.5. The reviewer checks the finished work against this spec. Fix what it confirms, then re-run the tests.
+5. **Review** (requesting-code-review): before opening the PR, dispatch one fresh reviewer subagent with the Agent tool's `model: "opus"`. Do not give a version number or ask for "the most capable model". Whichever Opus version runs is the right one; do not repeat the review because of the version. The reviewer checks the finished work against this spec. Fix what it confirms, then re-run the tests.
 6. **Verify** (verification-before-completion): run the tests and checks and show the results. No "done" without evidence.
 7. **PR** (finishing-a-development-branch): push the branch and open a pull request referencing this issue (`Refs #N`). PR only: never merge locally, unless an approver has explicitly authorized a direct merge for this issue.
 8. **Ship:** after the merge, confirm the deploy succeeded and check the change on staging. Do not promote to `main` without a separate "go ahead."
@@ -85,7 +85,7 @@ Push all commits to the branch before ending any session. Tick the checklist bel
   - [ ] Feature branch created
   - [ ] Build complete; all plan tasks done with passing tests
   - [ ] Version bumped where the repo tracks one (the repo's CONTRIBUTING.md says how), or n/a
-  - [ ] Code review done by an Opus 5.5 reviewer; findings resolved
+  - [ ] Code review done by an Opus reviewer; findings resolved
   - [ ] **Repos with `.github/scripts/check-public-assets.mjs`:** if this work adds, removes, or renames any publicly served file, regenerate the allow-list: `node .github/scripts/check-public-assets.mjs --list > .github/expected-public-files.txt`, then confirm the diff reflects only the intended change before committing it
   - [ ] Verified locally, and on the PR Preview where the repo previews this part (its CONTRIBUTING.md says which)
   - [ ] PR opened referencing this issue (`Refs #N`), into `dev` where the repo has one; all checks green, security scans included, with no new suppressions left unexplained
