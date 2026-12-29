@@ -51,7 +51,7 @@ Rules that go with the flow:
 ## How to Work This Issue
 Follow these stages in order. Skill names in parentheses are for sessions with the Superpowers plugin; without it, follow the plain-language step.
 
-1. **Plan** (writing-plans): Read this template as written in the issue; do not work from memory of an earlier version. Read this whole issue as the spec, and read the repo's CONTRIBUTING.md. Write a step-by-step plan: small tasks, exact files, and the test that proves each one. Keep the plan file local and never commit it; if you save it under `docs/superpowers/`, confirm that folder is gitignored first, and stop and ask if it is not.
+1. **Plan** (writing-plans): Read this template as written in the issue; do not work from memory of an earlier version. Read this whole issue as the spec, and read the repo's CONTRIBUTING.md. Write a step-by-step plan: small tasks, exact files, and the test that proves each one. Map every checklist box to a plan task. Keep the plan file local and never commit it; if you save it under `docs/superpowers/`, confirm that folder is gitignored first, and stop and ask if it is not.
 2. **Approve:** present the plan. Do not write code or make changes until an authorized approver says "go ahead" or "proceed." Then post the approved plan (or a summary of its tasks) as a comment on this issue.
 3. **Branch** (using-git-worktrees): create a new branch off `dev` (or `main` for tag-released repos). Never commit or push directly to `main`. Use the repo's naming rule in CONTRIBUTING.md; the usual shape is `<type>/<issue>-<slug>`, kept short (e.g. `fix/77-alias-truncate`). Make sure the repo's secret-scanning hook is enabled in your clone, if it has one.
 4. **Build** (executing-plans or subagent-driven-development, with test-driven-development): work the plan task by task. Write the test first, see it fail, then make it pass.
@@ -59,7 +59,7 @@ Follow these stages in order. Skill names in parentheses are for sessions with t
 6. **Verify** (verification-before-completion): run the tests and checks and show the results. No "done" without evidence.
 7. **PR** (finishing-a-development-branch): push the branch and open a pull request referencing this issue (`Refs #N`). PR only: never merge locally, unless an approver has explicitly authorized a direct merge for this issue.
 8. **Ship:** after the merge, confirm the deploy succeeded and check the change on staging. Do not promote to `main` without a separate "go ahead."
-9. **Close:** `Refs #N` does not close an issue. Close it yourself, with a comment, after production is confirmed (or, for tag-released repos, after the release is confirmed).
+9. **Close:** `Refs #N` does not close an issue. Close it yourself, with a comment, after production is confirmed (or, for tag-released repos, after the release is confirmed). Every box must be ticked or marked n/a first.
 
 **Bugs during the build** (systematic-debugging): find the root cause before fixing. **Stop condition:** after 3 failed fixes, stop and discuss with the approver before trying again. Restarting the investigation does not reset the count.
 
