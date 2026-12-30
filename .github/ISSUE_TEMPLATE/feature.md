@@ -61,6 +61,12 @@ Follow these stages in order. Skill names in parentheses are for sessions with t
 8. **Ship:** after the merge, confirm the deploy succeeded and check the change on staging. Do not promote to `main` without a separate "go ahead."
 9. **Close:** `Refs #N` does not close an issue. Close it yourself, with a comment, after production is confirmed (or, for tag-released repos, after the release is confirmed).
 
+**Issue status:** set it on this issue as the work moves, then read it back to confirm.
+- **Backlog:** no approved plan yet. If assigning someone moves the issue to Todo early, set it back.
+- **Todo:** the approved plan is posted here (stage 2).
+- **In progress:** the feature branch is created (stage 3), or coding starts again later.
+- **In review:** the last planned PR is merged into `dev` (or `main` for tag-released repos). Stays here until the issue is closed.
+
 **Bugs during the build** (systematic-debugging): find the root cause before fixing. **Stop condition:** after 3 failed fixes, stop and discuss with the approver before trying again. Restarting the investigation does not reset the count.
 
 **Security rules, every stage:**
@@ -81,8 +87,8 @@ Push all commits to the branch before ending any session. Tick the checklist bel
 - **Security impact:** <!-- auth, sessions, permissions, secrets, or public files touched? Say which, or "none". -->
 - **Test Target:** <!-- e.g. the staging URL, plus the PR Preview where the repo previews this part, or "none" -->
 - **Checklist:**
-  - [ ] Plan approved and posted as a comment on this issue
-  - [ ] Feature branch created
+  - [ ] Plan approved and posted as a comment on this issue; status set to **Todo**
+  - [ ] Feature branch created; status set to **In progress**
   - [ ] Build complete; all plan tasks done with passing tests
   - [ ] Version bumped where the repo tracks one (the repo's CONTRIBUTING.md says how), or n/a
   - [ ] Code review done by an Opus reviewer; findings resolved
@@ -90,9 +96,9 @@ Push all commits to the branch before ending any session. Tick the checklist bel
   - [ ] Verified locally, and on the PR Preview where the repo previews this part (its CONTRIBUTING.md says which)
   - [ ] PR opened referencing this issue (`Refs #N`), into `dev` where the repo has one; all checks green, security scans included, with no new suppressions left unexplained
   - [ ] PR title is one short line (72 characters or fewer) that reads as the release-note entry, and the PR has one label: `breaking`, `bug`, `enhancement` or `documentation`
-  - [ ] **Repos with a `dev` branch:** merged into `dev` using the merge method in the repo's CONTRIBUTING.md; staging deploy run succeeded and the change is verified on the staging site
+  - [ ] **Repos with a `dev` branch:** merged into `dev` using the merge method in the repo's CONTRIBUTING.md; status set to **In review** after the last planned PR; staging deploy run succeeded and the change is verified on the staging site
   - [ ] **Repos with a `dev` branch:** (after an explicit "go ahead") `dev` promoted to `main` with a merge commit and the `skip-changelog` label; production deploy run succeeded
-  - [ ] **Tag-released repos (no `dev` branch):** after merge, version tag pushed (`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`), GitHub Release appeared, and the pin bumped in every consumer repo
+  - [ ] **Tag-released repos (no `dev` branch):** after merge, status set to **In review** if it was the last planned PR; version tag pushed (`git checkout main && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`), GitHub Release appeared, and the pin bumped in every consumer repo
   - [ ] Issue closed with a comment listing the PR numbers and the deploy run IDs (or the release tag)
 - **Verify:** <!-- specific manual test steps on staging, then production, or a curl/command that should succeed -->
 
